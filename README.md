@@ -1,76 +1,59 @@
 # Windows Blue Team Toolkit
 
-Zestaw narzędzi do **wykrywania, analizy i usuwania** zagrożeń na Windows —
-process monitoring, memory forensics, threat hunting i incident response.
+Zestaw narzędzi do wykrywania, analizy i usuwania zagrożeń w środowisku Windows — monitorowanie procesów, analiza pamięci operacyjnej, threat hunting oraz reagowanie na incydenty (incident response).
 
-Wszystkie narzędzia łączy jedna filozofia: **uczę się myśleć jak atakujący,
-żeby skuteczniej bronić.** Część z nich używa technik zapożyczonych z arsenału
-ofensywnego (memory dumping, process suspension, kernel-level visibility) —
-w służbie obrony i analizy. Purple team w praktyce.
+Narzędzia opierają się na podejściu Purple Team: wykorzystaniu znajomości mechanizmów defensywnych oraz specyfiki systemów Windows (memory dumping, zawieszanie procesów, wgląd na poziomie jądra) w celu skutecznej obrony i analizy.
 
-> Narzędzia edukacyjne / do autoryzowanego użytku na własnych systemach.
+> Narzędzia przeznaczone do celów edukacyjnych oraz autoryzowanej analizy w izolowanym środowisku laboratoryjnym.
 
 ---
 
-## Narzędzia
+## Komponenty zestawu
 
-### 🔍 SnitchHunter — real-time process monitor
-Monitoruje pojawianie się nowych procesów na żywo. Loguje nazwę, PID, parent
-PID i pełną ścieżkę. Prosty, szybki threat-hunting: wyłapuje podejrzaną lub
-stealth'ową aktywność procesów. Detekcja, MITRE T1057.
+### SnitchHunter — Real-Time Process Monitor
+Monitoruje uruchamianie nowych procesów w czasie rzeczywistym. Rejestruje nazwę procesu, PID, parent PID (PPID) oraz pełną ścieżkę wykonywalną. Służy do wyłapywania nieautoryzowanej lub ukrytej aktywności (MITRE ATT&CK T1057).
 
-### 🧹 Exorcist — persistence remover
-Wykrywa i usuwa typowe mechanizmy persistence malware: podejrzane `dllhost.exe`,
-backdoory WMI (event subscriptions), złośliwe scheduled tasks oraz wpisy
-Run/RunOnce wskazujące na AppData/Temp. Remediacja po incydencie.
+### Exorcist — Persistence Remover
+Identyfikuje i neutralizuje typowe mechanizmy utrzymania dostępu (persistence): niestandardowe wywołania `dllhost.exe`, obiekty WMI (Event Subscriptions), złośliwe zadania w Harmonogramie Zadań (Scheduled Tasks) oraz wpisy w rejestrze (`Run`/`RunOnce`) wskazujące na katalogi użytkownika (`AppData`/`Temp`).
 
-### 🐕 dllhost_watchdog — COM Surrogate monitor
-Obserwuje aktywność `dllhost.exe` (COM Surrogate — częsty cel injection),
-zamraża podejrzane instancje i zrzuca ich pamięć do analizy. Memory forensics
-w reakcji na zdarzenie.
+### dllhost_watchdog — COM Surrogate Monitor
+Śledzi aktywność procesu `dllhost.exe` (COM Surrogate), zamraża podejrzane instancje i wykonuje zrzut pamięci (memory dump) do dalszej analizy śledczej.
 
-### 👻 GhostTrap — suspend & dump framework
-Dwuczęściowy: natywny komponent C++ zamraża procesy spoza whitelisty, a dumper
-PowerShell zrzuca ich pamięć przez procdump. Architektura kernel-adjacent do
-łapania krótko żyjących, ukrywających się procesów.
+### GhostTrap — Suspend & Dump Framework
+Dwuetapowy framework: komponent w C++ zawiesza procesy spoza zdefiniowanej białej listy, a moduł PowerShell wykonuje zrzut ich pamięci operacyjnej. Służy do przechwytywania krótko żyjących procesów.
 
-### 🛡️ win-kernel-visibility-manager — studium anti-anti-analysis
-Szkielet sterownika kernel-mode: studium technik, którymi malware wykrywa
-obserwację, i jak (odwracając rootkit-technikę) analizować je w ukryciu.
-Z pełną sekcją obronną (cross-view detection). Szczegóły w jego README.
+### win-kernel-visibility-manager — Kernel Visibility Framework
+Szkielet sterownika trybu jądra (Kernel-mode) demonstrujący techniki analizy procesów i wykrywania ukrytych struktur w systemie (cross-view detection).
 
-### 🌐 audit_domowy — network audit
-Skaner sieci LAN: discovery hostów, port/service scan, MAC vendor lookup,
-heurystyczna klasyfikacja urządzeń i skan podatności (nmap NSE).
+### audit_domowy — Network Audit Scanner
+Skaner sieciowy LAN realizujący wykrywanie aktywnych hostów, skanowanie portów i usług, identyfikację producentów na podstawie adresów MAC oraz wstępną ocenę podatności.
 
 ---
 
-## Filozofia: purple team
+## Podstawa architektoniczna
 
-Każde z tych narzędzi powstało w realnej sytuacji — najczęściej w walce z
-konkretnym zagrożeniem na własnym systemie. Łączy je to, że sięgają po techniki
-kojarzone z atakiem (memory dumping, process suspension, manipulacja
-widocznością procesów) i obracają je w stronę **obrony, analizy i zrozumienia**.
+Projekt opiera się na integracji technik analitycznych z mechanizmami obronnymi. Narzędzia wykorzystują niskopoziomowe funkcje systemu Windows do analizy zachowania procesów, inspekcji pamięci oraz weryfikacji ciągłości operacyjnej środowiska.
 
 ---
 
-## Status & roadmap
+## Status i roadmapa
 
-- [x] SnitchHunter — działa
-- [x] Exorcist — działa (po refaktorze: lepsza detekcja, fix błędów)
-- [x] dllhost_watchdog / GhostTrap — działają (memory forensics)
-- [x] audit_domowy — działa
-- [x] kernel-visibility-manager — szkielet edukacyjny + framing obronny
-- [ ] Ujednolicenie logowania (wspólny format, ścieżki)
-- [ ] Integracja z weryfikacją podpisu (jak w DEADWEIGHT) — redukcja FP
-- [ ] Eksport znalezisk do formatu pod SIEM
+- [x] SnitchHunter — wersja stabilna
+- [x] Exorcist — wersja stabilna (optymalizacja detekcji i refaktoryzacja)
+- [x] dllhost_watchdog / GhostTrap — wersje stabilne (analiza pamięci)
+- [x] audit_domowy — wersja stabilna
+- [x] win-kernel-visibility-manager — szkielet edukacyjny i struktura detekcji
+- [ ] Ujednolicenie formatu logowania zdarzeń
+- [ ] Integracja z mechanizmem weryfikacji podpisów cyfrowych (redukcja FP)
+- [ ] Eksport zdarzeń do formatów zgodnych z systemami SIEM
 
 ---
 
 ## Autor
 
-**Sentio** (`salmontts`) — Adrian Jędrocha
-Cybersecurity & embedded · Windows internals · malware analysis
+**Adrian Jędrocha** (`salmontts`)  
+*Cybersecurity Researcher & Developer*  
+GitHub: [github.com/salmontts](https://github.com/salmontts)
 
 ## Licencja
 
