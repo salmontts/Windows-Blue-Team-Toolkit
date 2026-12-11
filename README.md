@@ -36,7 +36,7 @@ Projekt opiera się na integracji technik analitycznych z mechanizmami obronnymi
 
 ---
 
-## Status i roadmapa
+## Roadmapa
 
 - [x] SnitchHunter — wersja stabilna
 - [x] Exorcist — wersja stabilna (optymalizacja detekcji i refaktoryzacja)
@@ -48,12 +48,6 @@ Projekt opiera się na integracji technik analitycznych z mechanizmami obronnymi
 - [ ] Eksport zdarzeń do formatów zgodnych z systemami SIEM
 
 ---
-
-## Autor
-
-**Adrian Jędrocha** (`salmontts`)  
-*Cybersecurity Researcher & Developer*  
-GitHub: [github.com/salmontts](https://github.com/salmontts)
 
 ## Licencja
 
